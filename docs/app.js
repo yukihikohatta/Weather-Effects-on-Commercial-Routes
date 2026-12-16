@@ -388,9 +388,9 @@ $("radar-play").onclick=()=>{if(radarTimer){pauseRadar();return;}$("radar-play")
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseRadar();});
 (async()=>{
  try{
-  view=L.map("map",{center:[40.5,-108],zoom:6,zoomSnap:.25});
+  view=L.map("map",{center:[40.5,-108],zoom:6,zoomSnap:.25,preferCanvas:true,fadeAnimation:false});
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",{
-   attribution:"Tiles © Esri · USGS · NOAA",maxZoom:18
+   attribution:"Tiles © Esri · USGS · NOAA",maxZoom:18,keepBuffer:4,updateWhenZooming:false
   }).addTo(view);
   graphicsLayer=L.layerGroup().addTo(view);
   observationLayer=L.layerGroup().addTo(view);

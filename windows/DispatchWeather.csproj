@@ -16,6 +16,6 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\index.html;..\app.js;..\style.css;..\routes.json" LogicalName="web/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\docs\index.html;..\docs\app.js;..\docs\style.css;..\docs\routes.json" LogicalName="web/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

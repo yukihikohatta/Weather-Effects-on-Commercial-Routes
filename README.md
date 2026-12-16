@@ -11,3 +11,14 @@ Host the root of the main branch with GitHub Pages. No build or secrets are requ
 Each visit defaults to departure now and 55 mph average speed. Adjust these for the planned trip. Use Refresh conditions to request another assessment while the page stays open.
 
 Data sources include the National Weather Service API, NOAA nowCOAST, COtrip, and highway geometry from USDOT/FHWA NHS 2025 with the Cheyenne connector from BLM/WYDOT.
+
+## Windows app
+
+`windows/` builds `DispatchWeather.exe`, a standalone Windows app that shows this page in its own window using Microsoft Edge WebView2 (included with Windows 10 and 11). The page files from the repo root are packed into the .exe at build time. Internet access is still required for maps and weather data. Download the .exe from Releases, or build it with the .NET 8 SDK or later:
+
+```
+cd windows
+dotnet publish -c Release -o publish
+```
+
+The .exe is not code-signed, so Windows SmartScreen may warn on first run (More info → Run anyway).

@@ -26,3 +26,46 @@ footer{padding:3px 14px;font-size:12px;border-top:1px solid var(--border)}
 body.resizing{user-select:none}body.resizing #map{pointer-events:none}
 }
 @media print{.splitter{display:none!important}body{height:auto;overflow:visible;display:block}}
+/* Phone app: slim header, one section at a time, bottom tab bar */
+#phone-tabs,#notice[hidden],#report-view[hidden],#install[hidden]{display:none}
+#notice{background:#fff0c8;color:#5e3f00;padding:7px 14px;font-size:14px;font-weight:600;text-align:center}
+#install{border:1px solid #9fc0d6;background:#eef6fb;border-radius:6px;padding:13px;margin:16px 0}#install h2{font-size:18px}#install p{font-size:15px}
+#report-view{position:fixed;inset:0;z-index:2000;background:#fff;overflow:auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.report-bar{position:sticky;top:0;display:flex;justify-content:space-between;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--border)}.report-bar button{min-height:44px}
+#report-body{overflow-x:auto}#report-body table{border-collapse:collapse;width:100%;font-size:13px}#report-body th,#report-body td{text-align:left;vertical-align:top;border:1px solid #cad5dd;padding:6px}#report-body p{white-space:pre-line;overflow-wrap:anywhere}
+@media screen and (max-width:650px),screen and (max-height:500px){
+html{height:100%;overscroll-behavior:none}
+body{position:fixed;inset:0;height:auto;display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
+header{flex:none;flex-wrap:nowrap;gap:10px;padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left))}
+header>div:first-child{flex:none}header p{display:none}header .brand{font-size:17px}
+#updated{order:0;flex:1;width:auto;max-width:none;min-width:0;margin:0;font-size:12px;line-height:1.25;color:#d3dfe8;text-align:right}
+header button{margin:0;min-height:40px;padding:4px 11px;font-size:0}header button::after{content:"Refresh";font-size:14px}
+main{position:relative;display:block;flex:1;min-height:0}
+.workspace{position:absolute;inset:0;isolation:isolate;display:flex;flex-direction:column;height:auto}
+.map-container{flex:1 1 0;height:auto;min-height:0}#map{height:100%;min-height:0}
+.detail{flex:none;display:block;height:auto;max-height:55%;min-height:0;padding:9px 12px 6px;border-top:1px solid var(--border);overflow:auto}
+.detail-head h2{font-size:16px;margin:0}#arrival-summary{font-size:13px;margin:2px 0 0;line-height:1.35}#radar-toggle{min-height:40px;padding:4px 10px;font-size:14px;white-space:nowrap}
+#chart{height:150px;min-height:0}
+.splitter{display:none}
+aside{position:absolute;inset:0;z-index:900;height:auto;max-height:none;border:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px calc(14px + env(safe-area-inset-right)) 24px calc(14px + env(safe-area-inset-left))}
+body[data-view=map] aside{visibility:hidden}
+aside>*{display:none}
+body[data-view=trip] :is(#trip,#install:not([hidden])),body[data-view=plan] :is(#assessment,#hold-plan,#parking-directory),body[data-view=stops] :is(#checkpoints:not([hidden]),#dot:not([hidden]),aside>.note,#report){display:block}
+body:not([data-view=stops]) :is(.legend,.tabs){display:none}
+#assessment,#hold-plan{margin-top:0;margin-bottom:14px}#checkpoints{max-height:none;overflow:visible}
+input,select{font-size:16px;min-height:46px}aside button,.tabs button{min-height:44px}.tabs{margin-top:8px}.tabs button{flex:1}
+.observation-key{left:54px;right:8px;top:8px;padding:5px 9px;width:fit-content;max-width:none}.observation-key p{display:none}.observation-key label{font-size:13px;min-height:30px}
+.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:38px;height:38px;line-height:38px}
+#hold-banner{left:8px;right:8px;bottom:24px;max-width:430px;padding:8px 10px}#hold-banner strong{font-size:15px}#hold-banner p{font-size:12px;margin:3px 0}#hold-banner button{font-size:14px;min-height:38px}#hold-banner #hold-close{width:40px;height:40px}#hold-reopen{left:8px;bottom:24px;min-height:40px}
+footer{display:none}body[data-view=trip] footer{display:block;padding:5px 12px;font-size:11px}
+#phone-tabs{flex:none;display:flex;background:#fff;border-top:1px solid var(--border);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#phone-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:0;background:none;color:#526777;padding:7px 2px 6px;font-size:12px;min-height:52px}
+#phone-tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#phone-tabs [aria-current]{color:var(--blue);box-shadow:inset 0 3px var(--blue)}
+}
+/* Phone held sideways: chart beside the map */
+@media screen and (max-height:500px) and (min-width:560px){
+.workspace{flex-direction:row}.detail{width:42%;max-height:none;border-top:0;border-left:1px solid var(--border)}
+#phone-tabs button{flex-direction:row;justify-content:center;gap:7px;min-height:42px;padding:4px}
+}
+@media print{#phone-tabs,#notice,#install,.report-bar{display:none!important}body.reporting>:not(#report-view){display:none!important}#report-view{position:static;padding:0;overflow:visible}}

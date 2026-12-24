@@ -273,11 +273,11 @@ function paintObservations(){
 function chart(row){
  const from=checkedAt,end=Math.max(from+16*3600000,row.eta+4*3600000),hours=row.forecast.hours.filter(h=>h.end>from&&h.start<end);
  if(!hours.length){$("chart").textContent="Hourly wind forecast unavailable at this checkpoint.";return;}
- const w=880,height=184,l=42,r=13,t=17,b=34,max=Math.max(60,Math.ceil(Math.max(...hours.map(h=>Math.max(h.wind||0,h.gust||0)))/10)*10),start=hours[0].start,finish=hours.at(-1).end;
+ const phone=matchMedia("(max-width:650px),(max-height:500px)").matches,box=$("chart"),w=phone?Math.max(300,Math.min(880,box.clientWidth)):880,height=phone?Math.max(120,Math.min(184,box.clientHeight)):184,l=42,r=13,t=17,b=34,max=Math.max(60,Math.ceil(Math.max(...hours.map(h=>Math.max(h.wind||0,h.gust||0)))/10)*10),start=hours[0].start,finish=hours.at(-1).end;
  const x=value=>l+(value-start)/(finish-start)*(w-l-r),y=value=>height-b-value/max*(height-t-b);
  let svg='<svg viewBox="0 0 '+w+' '+height+'" role="img" aria-label="Forecast wind and gusts in mph with 30 and 50 mph risk thresholds"><rect x="'+l+'" y="'+t+'" width="'+(w-l-r)+'" height="'+(height-b-t)+'" fill="#eef6fa"/><rect x="'+l+'" y="'+y(50)+'" width="'+(w-l-r)+'" height="'+(y(30)-y(50))+'" fill="#fff0c8"/><rect x="'+l+'" y="'+t+'" width="'+(w-l-r)+'" height="'+(y(50)-t)+'" fill="#fbe1e6"/>';
  for(const value of [0,30,50,max])svg+='<path d="M'+l+' '+y(value)+'H'+(w-r)+'" stroke="#bbcbd5"/><text x="9" y="'+(y(value)+4)+'" fill="#294a60">'+value+'</text>';
- for(let i=0;i<5;i++){const stamp=start+(finish-start)*i/4;svg+='<text x="'+Math.max(l,Math.min(w-64,x(stamp)-18))+'" y="'+(height-12)+'">'+h(new Date(stamp).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</text>';}
+ for(let i=0,ticks=w<500?3:4;i<=ticks;i++){const stamp=start+(finish-start)*i/ticks;svg+='<text x="'+Math.max(l,Math.min(w-64,x(stamp)-18))+'" y="'+(height-12)+'">'+h(new Date(stamp).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}))+'</text>';}
  for(const [key,color]of [["wind","#146b93"],["gust","#b32a54"]]){
   let path="",prev;
   for(const hour of hours){if(!Number.isFinite(hour[key])){prev=null;continue;}path+=(prev?.end===hour.start?"L":"M")+x(hour.start)+" "+y(hour[key])+"H"+x(hour.end)+" ";prev=hour;}
@@ -328,7 +328,7 @@ async function recalculate(){
  $("updated").textContent="Fetching fresh NWS forecasts…";$("assessment").innerHTML="<h1>Checking "+h(route.name)+"</h1><p>Loading wind, gusts and conditions along the highway.</p>";
  $("checkpoints").innerHTML="<p>Loading "+segments.length+" forecast checkpoints…</p>";$("chart").textContent="Loading wind forecast…";graphicsLayer.clearLayers();
  L.polyline(latLngs(route.coordinates),{color:COLORS.Unknown,weight:5}).addTo(graphicsLayer);
- view.fitBounds(L.latLngBounds(latLngs(route.coordinates)),{padding:[30,30],animate:false});
+ view.fitBounds(L.latLngBounds(latLngs(route.coordinates)),matchMedia("(max-width:650px)").matches?{paddingTopLeft:[34,70],paddingBottomRight:[34,165],animate:false}:{padding:[30,30],animate:false});
  $("original").href="https://householdgis.maps.arcgis.com/apps/mapviewer/index.html?webmap="+MAPS[route.id];
  try{
   const alertPromise=alerts(signal),dotPromise=dot(signal);let loaded=0;
@@ -364,9 +364,12 @@ async function loadRadar(){
  finally{$("radar-load").disabled=false;}
 }
 function printReport(){
- if(!results.length)return;const report=window.open("","_blank");if(!report){$("updated").textContent="Allow the report window to open, then try again.";return;}
+ if(!results.length)return;
  const rows=results.map(row=>'<tr><th>'+h(row.name)+'<br>'+h(time(row.eta))+'</th><td>'+h(row.level)+'<br>'+h(row.reasons.join(" "))+'</td><td>'+h(mph(row.peakWind))+' sustained<br>'+h(mph(row.peakG))+' gust</td><td>'+h(row.easing)+'</td></tr>').join("");
- report.document.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+h(route.name)+' dispatch report</title><style>body{font:16px/1.5 system-ui;margin:30px;color:#193348}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;vertical-align:top;border:1px solid #cad5dd}tr{break-inside:avoid}h1{font-size:26px}p{white-space:pre-line}@media print{button{display:none}}</style></head><body><h1>Salt Lake City to '+h(route.name)+'</h1><p>'+h(currentRisk)+' monitored impact · '+h(activeTrip.equipment)+'\nChecked '+h(time(checkedAt))+'\nDeparture '+h(time(activeTrip.departure))+' · Planned average '+activeTrip.speed+' mph</p><p>Medium rollover risk above 30 and below 50 mph. High risk at 50 mph and above. Wind and gusts are checked across each segment’s estimated passage. Forecast sample spacing and travel delays affect accuracy.</p><section>'+$('hold-plan').innerHTML+'</section><table><thead><tr><th>Checkpoint / ETA</th><th>Impact</th><th>Wind</th><th>Arrival assessment</th></tr></thead><tbody>'+rows+'</tbody></table><h2>DOT notices and coverage</h2>'+dotReports.map(r=>'<h3>'+h(r.name)+'</h3><p>'+h(r.status)+'<br>'+h(r.url)+'</p>'+r.notices.map(n=>'<p>'+h(n)+'</p>').join("")).join("")+'<p>DOT coverage is partial. Verify closures, chains, dimensions and permit applicability. Forecast easing does not establish DOT reopening.</p><button onclick="window.print()">Print / save PDF</button></body></html>');report.document.close();
+ const page='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>'+h(route.name)+' dispatch report</title><style>body{font:16px/1.5 system-ui;margin:30px;color:#193348}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;vertical-align:top;border:1px solid #cad5dd}tr{break-inside:avoid}h1{font-size:26px}p{white-space:pre-line}@media print{button{display:none}}</style></head><body><h1>Salt Lake City to '+h(route.name)+'</h1><p>'+h(currentRisk)+' monitored impact · '+h(activeTrip.equipment)+'\nChecked '+h(time(checkedAt))+'\nDeparture '+h(time(activeTrip.departure))+' · Planned average '+activeTrip.speed+' mph</p><p>Medium rollover risk above 30 and below 50 mph. High risk at 50 mph and above. Wind and gusts are checked across each segment’s estimated passage. Forecast sample spacing and travel delays affect accuracy.</p><section>'+$('hold-plan').innerHTML+'</section><table><thead><tr><th>Checkpoint / ETA</th><th>Impact</th><th>Wind</th><th>Arrival assessment</th></tr></thead><tbody>'+rows+'</tbody></table><h2>DOT notices and coverage</h2>'+dotReports.map(r=>'<h3>'+h(r.name)+'</h3><p>'+h(r.status)+'<br>'+h(r.url)+'</p>'+r.notices.map(n=>'<p>'+h(n)+'</p>').join("")).join("")+'<p>DOT coverage is partial. Verify closures, chains, dimensions and permit applicability. Forecast easing does not establish DOT reopening.</p><button onclick="window.print()">Print / save PDF</button></body></html>';
+ if(window.showPhoneReport?.(page))return;
+ const report=window.open("","_blank");if(!report){$("updated").textContent="Allow the report window to open, then try again.";return;}
+ report.document.write(page);report.document.close();
 }
 $("departure").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
 $("route").value=new URL(location.href).searchParams.get("route")||"denver";

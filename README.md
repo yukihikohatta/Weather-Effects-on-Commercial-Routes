@@ -12,6 +12,15 @@ Each visit defaults to departure now and 55 mph average speed. Adjust these for 
 
 Data sources include the National Weather Service API, NOAA nowCOAST, COtrip, and highway geometry from USDOT/FHWA NHS 2025 with the Cheyenne connector from BLM/WYDOT.
 
+## Phone app (iPhone and Android)
+
+Open https://yukihikohatta.github.io/Weather-Effects-on-Commercial-Routes/ on the phone, then:
+
+- **iPhone:** in Safari, tap Share, then Add to Home Screen.
+- **Android:** in Chrome, open the ⋮ menu, then tap Add to Home screen or Install app.
+
+It opens full screen from its own icon and picks up site updates automatically. The app opens without a signal, but forecasts, alerts, radar and DOT data always need one and are never cached. When you change a page file, update the `?v=` numbers in `docs/index.html` and `VERSION` in `docs/sw.js` to the same new value.
+
 ## Windows app
 
 Download `DispatchWeather.exe` from the repo root or from Releases and run it; no install is needed. It shows the app in its own window using Microsoft Edge WebView2 (included with Windows 10 and 11). Internet access is still required for maps and weather data. The .exe is not code-signed, so Windows SmartScreen may warn on first run (More info → Run anyway).

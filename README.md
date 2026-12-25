@@ -25,6 +25,16 @@ It opens full screen from its own icon and picks up site updates automatically. 
 
 Download `DispatchWeather.exe` from the repo root or from Releases and run it; no install is needed. It shows the app in its own window using Microsoft Edge WebView2 (included with Windows 10 and 11). Internet access is still required for maps and weather data. The .exe is not code-signed, so Windows SmartScreen may warn on first run (More info → Run anyway).
 
+## Container image
+
+For running your own copy of the web app with Docker:
+
+```
+docker run -p 8080:80 ghcr.io/yukihikohatta/dispatch-weather
+```
+
+Then open http://localhost:8080/. Pushing a version tag such as `v1.3.0` builds and publishes a new image.
+
 ## Repository layout
 
 - `DispatchWeather.exe` — the Windows app.
